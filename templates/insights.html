@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Market Insights{% endblock %}
+{% block content %}
+<h3>Job Market Insights</h3>
+<p class="text-muted">Based on the {{ total }} job openings stored in this portal.</p>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h5>Skills in Demand</h5>
+    <canvas id="demand"></canvas>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h5>Salary Benchmarks</h5>
+    <table class="table mb-0">
+      <thead><tr><th>Role</th><th>Salary</th></tr></thead>
+      <tbody>{% for j in jobs %}<tr><td>{{ j.title }}</td><td>{{ j.salary }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div></div>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const c = JSON.parse(document.getElementById("chart-data").textContent);
+  new Chart(document.getElementById("demand"), {
+    type: "bar",
+    data: { labels: c.labels, datasets: [{ label: "Number of jobs needing this skill", data: c.data, backgroundColor: "rgba(13,110,253,0.6)" }] },
+    options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Dashboard</h3>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body">
+      <h5>Skill Tests</h5>
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Skill</th><th>Score</th><th>Badge</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.skill.name }}</td>
+          <td>{% if r.score is not None %}{{ r.score }}%{% else %}<span class="text-muted">Not taken</span>{% endif %}</td>
+          <td>{% if r.badge == "Gold" %}<span class="badge bg-warning text-dark">Gold</span>
+              {% elif r.badge == "Silver" %}<span class="badge bg-secondary">Silver</span>
+              {% else %}-{% endif %}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'take_test' r.skill.id %}">{% if r.score is None %}Take test{% else %}Retake{% endif %}</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h5>My Learning Path</h5>
+      {% if path %}
+      <p class="text-muted">Weakest skill first. Retake the test after learning and this list will change.</p>
+      <ol class="mb-0">
+        {% for s in path %}
+        <li class="mb-2"><b>{{ s.skill.name }}</b> (score {{ s.score }}%)
+          {% if s.course %}<br>Learn: <a href="{{ s.course.url }}" target="_blank">{{ s.course.title }}</a> <small class="text-muted">({{ s.course.platform }})</small>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% elif tested == 0 %}
+      <p class="mb-0">Take at least one test to get your learning path.</p>
+      {% else %}
+      <p class="mb-0">No weak skills right now. Good job!</p>
+      {% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <h5>Skill Curve</h5>
+      <canvas id="radar"></canvas>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h5>Top Job Matches</h5>
+      {% for m in jobs %}
+      <div class="mb-2">
+        <b>{{ m.job.title }}</b> <small class="text-muted">{{ m.job.company }}</small>
+        <div class="progress"><div class="progress-bar" style="width: {{ m.percent }}%">{{ m.percent }}%</div></div>
+      </div>
+      {% endfor %}
+      <a href="{% url 'jobs' %}">See all jobs</a>
+    </div></div>
+  </div>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const c = JSON.parse(document.getElementById("chart-data").textContent);
+  new Chart(document.getElementById("radar"), {
+    type: "radar",
+    data: { labels: c.labels, datasets: [{ label: "Your score %", data: c.data,
+      backgroundColor: "rgba(13,110,253,0.2)", borderColor: "rgb(13,110,253)" }] },
+    options: { scales: { r: { min: 0, max: 100 } } }
+  });
+</script>
+{% endblock %}

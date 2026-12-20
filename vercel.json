@@ -1,0 +1,4 @@
+{
+  "builds": [{ "src": "careerpath/wsgi.py", "use": "@vercel/python" }],
+  "routes": [{ "src": "/(.*)", "dest": "careerpath/wsgi.py" }]
+}

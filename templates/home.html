@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded border text-center">
+  <h1>CareerPath</h1>
+  <p class="lead">Take a skill test, find your gaps, get matching jobs and the right courses to improve.</p>
+  {% if user.is_authenticated %}
+  <a class="btn btn-primary" href="{% url 'dashboard' %}">Go to Dashboard</a>
+  {% else %}
+  <a class="btn btn-primary me-2" href="{% url 'register' %}">Get Started</a>
+  <a class="btn btn-outline-primary" href="{% url 'login' %}">Login</a>
+  {% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>1. Skill Test</h5><p>Short MCQ tests on Python, SQL, Django, JavaScript and more.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>2. Gap Analysis</h5><p>See your weak skills on a chart and get a learning path that changes with your scores.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>3. Jobs and Resume</h5><p>Jobs ranked by how well you match, badges for passed skills, and a resume builder.</p></div></div></div>
+</div>
+{% endblock %}

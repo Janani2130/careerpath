@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<h3 class="mb-3">Jobs for You</h3>
+{% if tested == 0 %}
+<div class="alert alert-info">You have not taken any test yet, so every match is 0%. <a href="{% url 'dashboard' %}">Take a test</a> first.</div>
+{% endif %}
+{% for m in matches %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between">
+    <div>
+      <h5 class="mb-0">{{ m.job.title }}</h5>
+      <small class="text-muted">{{ m.job.company }} | {{ m.job.location }} | {{ m.job.salary }}</small>
+    </div>
+    <h4 class="text-primary">{{ m.percent }}%</h4>
+  </div>
+  <p class="mt-2 mb-1">Skills needed:
+    {% for s in m.job.skills.all %}<span class="badge bg-light text-dark border">{{ s.name }}</span> {% endfor %}
+  </p>
+  {% if m.missing %}
+  <p class="text-danger mb-0">Skill gap: {% for s in m.missing %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% else %}
+  <p class="text-success mb-0">You meet all the skill requirements!</p>
+  {% endif %}
+</div></div>
+{% endfor %}
+{% endblock %}

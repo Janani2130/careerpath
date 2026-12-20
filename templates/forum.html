@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Forum{% endblock %}
+{% block content %}
+<h3 class="mb-3">Community Forum</h3>
+<div class="card mb-4"><div class="card-body">
+  <h5>Ask a question or share something</h5>
+  <form method="post">{% csrf_token %}
+    <input class="form-control mb-2" name="title" placeholder="Title" required>
+    <textarea class="form-control mb-2" name="body" rows="3" placeholder="Write here..." required></textarea>
+    <button class="btn btn-primary">Post</button>
+  </form>
+</div></div>
+
+{% for p in posts %}
+<div class="card mb-3"><div class="card-body">
+  <h5>{{ p.title }}</h5>
+  <small class="text-muted">by {{ p.user.username }} on {{ p.created|date:"d M Y, H:i" }}</small>
+  <p class="mt-2">{{ p.body|linebreaksbr }}</p>
+  {% for r in p.replies.all %}
+  <div class="border-start ps-3 mb-2"><small><b>{{ r.user.username }}</b>: {{ r.body }}</small></div>
+  {% endfor %}
+  <form method="post" action="{% url 'reply' p.id %}" class="d-flex mt-2">{% csrf_token %}
+    <input class="form-control form-control-sm me-2" name="body" placeholder="Write a reply" required>
+    <button class="btn btn-sm btn-outline-primary">Reply</button>
+  </form>
+</div></div>
+{% empty %}
+<p class="text-muted">No posts yet. Be the first to post!</p>
+{% endfor %}
+{% endblock %}
